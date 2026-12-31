@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('Page not found', ~{::main})}">
+<main class="narrow"><section class="panel error-page">
+  <p class="eyebrow" th:text="'ERROR 404'"></p><h1>Page not found</h1>
+  <p>The page could not be found.</p><a class="button" th:href="@{/}">Go to homepage</a>
+</section></main>
+</html>

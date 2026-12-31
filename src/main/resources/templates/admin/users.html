@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('Manage accounts', ~{::main})}">
+<main>
+  <div class="page-heading section-heading"><h1 th:text="${organizers ? 'Organizers' : 'Students'}"></h1>
+    <a th:if="${organizers}" class="button" th:href="@{/admin/organizers/new}">Create organizer</a></div>
+  <th:block th:if="${slice.items.isEmpty()}"><section th:replace="~{fragments/components :: empty('There are no accounts to display.')}"></section></th:block>
+  <div class="table-wrap" th:unless="${slice.items.isEmpty()}"><table><thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody><tr th:each="a : ${slice.items}"><td th:text="${a.name}"></td><td th:text="${a.email}"></td><td th:text="${a.department}"></td>
+      <td th:text="${a.enabled ? 'Enabled' : 'Disabled'}"></td>
+      <td><form th:action="@{/admin/users/{id}/state(id=${a.id})}" method="post"
+                th:attr="data-confirm=${a.enabled ? 'Disable this account?' : null}">
+        <input type="hidden" name="role" th:value="${a.role}"><button class="secondary" name="enabled" th:value="${!a.enabled}"
+                  th:text="${a.enabled ? 'Disable account' : 'Enable account'}"></button>
+      </form></td></tr></tbody>
+  </table></div>
+  <nav th:replace="~{fragments/components :: pager(${slice}, ${pagePath})}"></nav>
+</main>
+</html>

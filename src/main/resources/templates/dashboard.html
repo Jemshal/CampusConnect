@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('Dashboard', ~{::main})}">
+<main>
+  <div class="page-heading section-heading"><div><h1 th:text="|Welcome, ${viewer.name}|"></h1><p class="muted" th:text="|${#strings.capitalize(#strings.toLowerCase(viewer.role.name()))} dashboard|"></p></div>
+    <a class="button" th:if="${viewer.role.name() == 'ORGANIZER'}" th:href="@{/manage/events/new}">Create event</a>
+    <a class="button" th:if="${viewer.role.name() == 'STUDENT'}" th:href="@{/events}">Find an event</a>
+    <a class="button" th:if="${viewer.role.name() == 'ADMIN'}" th:href="@{/admin/approvals}">Review events</a>
+  </div>
+  <div th:replace="~{fragments/components :: metrics(${dashboard.metrics})}"></div>
+  <p class="panel" th:if="${dashboard.averageRating != null}">Average participant rating
+    <strong th:text="|${#numbers.formatDecimal(dashboard.averageRating, 1, 1)} / 5|"></strong></p>
+  <section class="landing-section" th:if="${viewer.role.name() == 'STUDENT'}">
+    <h2>Recommended events</h2>
+    <div class="event-grid" th:unless="${dashboard.events.isEmpty()}"><th:block th:each="event : ${dashboard.events}">
+      <article th:replace="~{fragments/components :: eventCard(${event})}"></article></th:block></div>
+    <th:block th:if="${dashboard.events.isEmpty()}"><section th:replace="~{fragments/components :: empty('No upcoming recommendations available.')}"></section></th:block>
+  </section>
+  <section class="panel" th:if="${viewer.role.name() == 'ORGANIZER'}"><h2>Recently updated events</h2>
+    <p class="muted" th:if="${dashboard.events.isEmpty()}">Create an event to get started.</p>
+    <ul class="list"><li th:each="event : ${dashboard.events}"><a th:href="@{/manage/events/{id}(id=${event.id})}" th:text="${event.title}"></a>
+      <span th:replace="~{fragments/components :: badge(${event.status})}"></span></li></ul>
+  </section>
+  <div th:if="${viewer.role.name() == 'ADMIN'}" th:insert="~{admin/reports :: breakdown}"></div>
+</main>
+</html>

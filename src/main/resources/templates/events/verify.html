@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('Verify a certificate', ~{::main})}">
+<main class="narrow">
+  <div class="page-heading"><h1>Verify a certificate</h1><p class="muted">Enter the certificate ID printed on the CampusConnect PDF.</p></div>
+  <form class="panel form" th:action="@{/certificates/verify}" method="get">
+    <label>Certificate ID <input name="code" required maxlength="36" th:value="${certificate == null ? '' : certificate.code}" spellcheck="false"></label>
+    <button type="submit">Verify certificate</button>
+  </form>
+  <section class="panel" th:if="${certificate != null}">
+    <h2>Verified participation certificate</h2>
+    <dl><dt>Participant</dt><dd th:text="${certificate.recipient}"></dd><dt>Event</dt><dd th:text="${certificate.event}"></dd>
+      <dt>Event date</dt><dd th:text="${certificate.eventDate}"></dd><dt>Department</dt><dd th:text="${certificate.department}"></dd>
+      <dt>Organizer</dt><dd th:text="${certificate.issuer}"></dd><dt>Certificate ID</dt><dd class="break" th:text="${certificate.code}"></dd></dl>
+  </section>
+</main>
+</html>

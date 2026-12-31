@@ -1,0 +1,91 @@
+<th:block xmlns:th="http://www.thymeleaf.org">
+  <th:block th:fragment="people(mode)">
+    <div th:if="${mode == 'attendance'}" class="panel">
+      <h2>QR check-in</h2>
+      <p th:unless="${(status == 'APPROVED' or status == 'ONGOING') and !event.startsAt.isAfter(campusNow) and event.endsAt.isAfter(campusNow)}" class="muted">Open a check-in window during the scheduled event.</p>
+      <form class="form compact" method="post" th:action="@{/manage/events/{id}/attendance-window(id=${eventId})}"
+            th:if="${(status == 'APPROVED' or status == 'ONGOING') and !event.startsAt.isAfter(campusNow) and event.endsAt.isAfter(campusNow)}">
+        <label>Minutes the code is valid <input type="number" name="minutes" min="1" max="60" value="15" required></label>
+        <button>Generate QR code</button>
+      </form>
+      <div class="qr" th:if="${window != null}">
+        <img th:src="${qr}" alt="Scan to open the student check-in page" width="240" height="240">
+        <div class="stack"><strong th:text="|Closes at ${#temporals.format(window.until, 'HH:mm')}|"></strong>
+          <a th:href="${window.url}">Open check-in page</a><p>Manual code <code class="break" th:text="${window.token}"></code></p></div>
+      </div>
+    </div>
+    <div class="metrics" th:if="${mode != 'certificates'}">
+      <div class="metric"><span>Confirmed</span><strong th:text="${metrics.confirmed}"></strong></div>
+      <div class="metric"><span>Attended</span><strong th:text="${metrics.attended}"></strong></div>
+      <div class="metric"><span>Absent or unchecked</span><strong th:text="${metrics.absent}"></strong></div>
+      <div class="metric"><span>Attendance rate</span><strong th:text="|${metrics.attendanceRate}%|"></strong></div>
+    </div>
+    <p th:if="${mode == 'certificates'}">Certificates are available after event completion for confirmed students marked present.</p>
+    <th:block th:if="${participants.isEmpty()}"><section th:replace="~{fragments/components :: empty('There are no registrations for this event yet.')}"></section></th:block>
+    <div class="table-wrap" th:unless="${participants.isEmpty()}"><table>
+      <thead><tr><th>Participant</th><th>Registration</th><th>Attendance</th><th>Action</th></tr></thead>
+      <tbody><tr th:each="r : ${participants}"><td th:text="${r.student}"></td>
+        <td><span th:replace="~{fragments/components :: badge(${r.status})}"></span></td>
+        <td th:text="${r.attended == null ? 'Unmarked' : (r.attended ? 'Present' : 'Absent')}"></td>
+        <td>
+          <form class="actions" method="post" th:action="@{/manage/events/{id}/participants/{r}(id=${eventId},r=${r.id})}"
+                th:if="${mode == 'participants' and r.status.name() == 'PENDING' and status == 'APPROVED' and event.startsAt.isAfter(campusNow)}">
+            <button name="status" value="CONFIRMED">Confirm</button><button class="danger" name="status" value="REJECTED">Reject</button>
+          </form>
+          <form class="actions" method="post" th:action="@{/manage/events/{id}/attendance/{r}(id=${eventId},r=${r.id})}"
+                th:if="${mode == 'attendance' and r.status.name() == 'CONFIRMED' and !event.startsAt.isAfter(campusNow) and status != 'CANCELLED'}">
+            <button class="secondary" th:unless="${r.attended == true}" name="present" value="true">Mark present</button>
+            <button class="secondary" th:if="${r.certificate == null and r.attended != false}" name="present" value="false">Mark absent</button>
+          </form>
+          <th:block th:if="${mode == 'certificates'}">
+            <a th:if="${r.certificate != null}" th:href="@{/certificates/verify/{code}(code=${r.certificate})}">Verify issued certificate</a>
+            <form th:if="${r.certificate == null and r.attended == true and r.status.name() == 'CONFIRMED' and status == 'COMPLETED'}"
+                  method="post" th:action="@{/manage/events/{id}/certificates/{r}(id=${eventId},r=${r.id})}"><button>Issue certificate</button></form>
+          </th:block>
+        </td>
+      </tr></tbody>
+    </table></div>
+  </th:block>
+  <th:block th:fragment="booking">
+    <section class="panel" th:if="${status != 'COMPLETED' and status != 'CANCELLED' and event.startsAt.isAfter(campusNow)}">
+      <h2>Request venue or equipment</h2>
+      <form class="form" method="post" th:action="@{/manage/events/{id}/bookings(id=${eventId})}">
+        <p class="muted">Select one venue or one resource. The booking must cover the event.</p>
+        <div class="form-grid">
+          <label>Venue <select name="venueId"><option value="">No venue</option><option th:each="v : ${venues}" th:value="${v.id}" th:text="${v.name}"></option></select></label>
+          <label>Equipment or resource <select name="resourceId"><option value="">No resource</option><option th:each="r : ${resources}" th:value="${r.id}" th:text="${r.name}"></option></select></label>
+          <label>From <input name="startsAt" type="datetime-local" required th:value="${event.startsAt}"></label>
+          <label>Until <input name="endsAt" type="datetime-local" required th:value="${event.endsAt}"></label>
+        </div><button>Request booking</button>
+      </form>
+    </section>
+    <th:block th:if="${bookings.isEmpty()}"><section th:replace="~{fragments/components :: empty('No booking requests for this event.')}"></section></th:block>
+    <div class="table-wrap" th:unless="${bookings.isEmpty()}"><table><thead><tr><th>Venue or resource</th><th>From</th><th>Until</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody><tr th:each="b : ${bookings}"><td th:text="${b.item}"></td><td th:text="${#temporals.format(b.startsAt, 'd MMM · HH:mm')}"></td>
+        <td th:text="${#temporals.format(b.endsAt, 'd MMM · HH:mm')}"></td><td><span th:replace="~{fragments/components :: badge(${b.status})}"></span></td>
+        <td><form th:if="${b.status.name() == 'PENDING' or b.status.name() == 'CONFIRMED'}" th:action="@{/manage/events/{id}/bookings/{b}(id=${eventId},b=${b.id})}"
+                  method="post" data-confirm="Cancel this booking?"><button class="danger" name="status" value="CANCELLED">Cancel booking</button></form></td>
+      </tr></tbody></table></div>
+  </th:block>
+  <th:block th:fragment="results">
+    <section class="panel"><h2>Publish results</h2>
+      <p th:unless="${status == 'COMPLETED'}">Complete the event to publish results.</p>
+      <form class="form" th:if="${status == 'COMPLETED'}" method="post" th:action="@{/manage/events/{id}/results(id=${eventId})}">
+        <div class="form-grid"><label>Winner <input name="winner" required maxlength="120"></label>
+          <label>Position <input name="position" type="number" min="1" max="1000" required></label></div>
+        <label>Achievement <textarea name="achievement" required maxlength="600" rows="3"></textarea></label>
+        <p class="muted">Submitting an existing position updates its published result.</p><button>Publish result</button>
+      </form>
+    </section>
+    <section class="panel" th:unless="${results.isEmpty()}"><h2>Published results</h2><ol class="result-list">
+      <li th:each="r : ${results}" th:value="${r.position}"><strong th:text="${r.winner}"></strong><span th:text="${r.achievement}"></span></li>
+    </ol></section>
+  </th:block>
+  <th:block th:fragment="feedback">
+    <section class="panel"><h2>Participant feedback</h2>
+      <p th:if="${metrics.averageRating != null}" th:text="|Average rating ${#numbers.formatDecimal(metrics.averageRating, 1, 1)} / 5|"></p>
+      <p class="muted" th:if="${feedback.isEmpty()}">No feedback has been submitted.</p>
+      <ul class="list"><li th:each="f : ${feedback}"><strong th:text="|${f.rating} / 5|"></strong><p class="multiline" th:text="${f.comments}"></p></li></ul>
+    </section>
+  </th:block>
+</th:block>

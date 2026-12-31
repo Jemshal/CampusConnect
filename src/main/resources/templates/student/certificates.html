@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('My certificates', ~{::main})}">
+<main>
+  <div class="page-heading"><h1>My certificates</h1></div>
+  <th:block th:if="${certificates.isEmpty()}"><section th:replace="~{fragments/components :: empty('Your participation certificates will appear after organizers issue them.')}"></section></th:block>
+  <div class="table-wrap" th:unless="${certificates.isEmpty()}"><table><thead><tr><th>Event</th><th>Event date</th><th>Certificate</th></tr></thead>
+    <tbody><tr th:each="c : ${certificates}"><td th:text="${c.event}"></td><td th:text="${c.eventDate}"></td><td class="inline-controls">
+    <a class="button secondary" th:href="@{/student/certificates/{code}/download(code=${c.code})}">Download PDF</a>
+    <a th:href="@{/certificates/verify/{code}(code=${c.code})}">Verify</a>
+  </td></tr></tbody></table></div>
+</main>
+</html>

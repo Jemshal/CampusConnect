@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('Audit log', ~{::main})}">
+<main>
+  <div class="page-heading"><h1>Audit log</h1><p class="muted">Administrative and organizer changes.</p></div>
+  <th:block th:if="${slice.items.isEmpty()}"><section th:replace="~{fragments/components :: empty('No administrative activity has been recorded.')}"></section></th:block>
+  <div class="table-wrap" th:unless="${slice.items.isEmpty()}"><table><thead><tr><th>Time (UTC)</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead>
+    <tbody><tr th:each="entry : ${slice.items}"><td th:text="${entry.createdAt}"></td><td th:text="${entry.actor}"></td>
+      <td th:text="${#strings.replace(entry.action, '_', ' ')}"></td><td th:text="${entry.details}"></td></tr></tbody>
+  </table></div>
+  <nav th:replace="~{fragments/components :: pager(${slice}, '/admin/audit')}"></nav>
+</main>
+</html>

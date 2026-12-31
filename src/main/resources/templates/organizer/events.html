@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(${heading}, ~{::main})}">
+<main>
+  <div class="page-heading section-heading"><h1 th:text="${heading}"></h1>
+    <a class="button" th:if="${viewer.role.name() == 'ORGANIZER'}" th:href="@{/manage/events/new}">Create event</a></div>
+  <th:block th:if="${slice.items.isEmpty()}"><section th:replace="~{fragments/components :: empty('There are no events in this view.')}"></section></th:block>
+  <div class="table-wrap" th:unless="${slice.items.isEmpty()}"><table>
+    <thead><tr><th>Event</th><th>Department</th><th>Starts</th><th>Status</th><th>Seats held</th><th>Actions</th></tr></thead>
+    <tbody><tr th:each="event : ${slice.items}"><td><strong th:text="${event.title}"></strong></td><td th:text="${event.department}"></td>
+      <td th:text="${#temporals.format(event.startsAt, 'd MMM yyyy · HH:mm')}"></td>
+      <td><span th:replace="~{fragments/components :: badge(${event.status})}"></span></td>
+      <td th:text="|${event.registered} / ${event.capacity}|"></td><td><a th:href="@{/manage/events/{id}(id=${event.id})}">Manage</a></td></tr></tbody>
+  </table></div>
+  <nav th:replace="~{fragments/components :: pager(${slice}, ${pagePath})}"></nav>
+</main>
+</html>

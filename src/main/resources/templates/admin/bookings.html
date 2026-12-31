@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('Resource bookings', ~{::main})}">
+<main>
+  <div class="page-heading"><h1>Resource bookings</h1></div>
+  <th:block th:if="${slice.items.isEmpty()}"><section th:replace="~{fragments/components :: empty('No booking requests to display.')}"></section></th:block>
+  <div class="table-wrap" th:unless="${slice.items.isEmpty()}"><table><thead><tr><th>Event</th><th>Venue or resource</th><th>From</th><th>Until</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody><tr th:each="b : ${slice.items}"><td><a th:href="@{/manage/events/{id}/bookings(id=${b.eventId})}" th:text="${b.event}"></a></td>
+      <td th:text="${b.item}"></td><td th:text="${#temporals.format(b.startsAt, 'd MMM · HH:mm')}"></td><td th:text="${#temporals.format(b.endsAt, 'd MMM · HH:mm')}"></td>
+      <td><span th:replace="~{fragments/components :: badge(${b.status})}"></span></td>
+      <td><form class="actions" th:action="@{/admin/bookings/{id}(id=${b.id})}" method="post">
+        <th:block th:if="${b.status.name() == 'PENDING'}"><button name="status" value="CONFIRMED">Approve</button><button class="danger" name="status" value="REJECTED">Reject</button></th:block>
+        <button th:if="${b.status.name() == 'CONFIRMED'}" class="danger" name="status" value="CANCELLED" data-confirm="Cancel this booking?">Cancel</button>
+      </form></td></tr></tbody>
+  </table></div>
+  <nav th:replace="~{fragments/components :: pager(${slice}, '/admin/bookings')}"></nav>
+</main>
+</html>

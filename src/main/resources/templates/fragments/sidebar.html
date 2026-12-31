@@ -1,0 +1,30 @@
+<th:block xmlns:th="http://www.thymeleaf.org" th:fragment="links">
+  <div class="workspace-label">
+    <strong th:text="${viewer.name}"></strong>
+    <span th:text="${#strings.capitalize(#strings.toLowerCase(viewer.role.name()))}"></span>
+  </div>
+  <a th:href="@{/dashboard}">Overview</a>
+  <th:block th:if="${viewer.role.name() == 'STUDENT'}">
+    <a th:href="@{/events}">Discover events</a>
+    <a th:href="@{/student/registrations}">My registrations</a>
+    <a th:href="@{/student/attendance}">Attendance history</a>
+    <a th:href="@{/student/certificates}">My certificates</a>
+  </th:block>
+  <th:block th:if="${viewer.role.name() == 'ORGANIZER'}">
+    <a th:href="@{/manage/events}">My events</a>
+    <a th:href="@{/manage/events/new}">Create event</a>
+  </th:block>
+  <th:block th:if="${viewer.role.name() == 'ADMIN'}">
+    <a th:href="@{/admin/approvals}">Event approvals</a>
+    <a th:href="@{/admin/events}">All events</a>
+    <a th:href="@{/admin/users}">Students</a>
+    <a th:href="@{/admin/organizers}">Organizers</a>
+    <a th:href="@{/admin/catalog/departments}">Departments</a>
+    <a th:href="@{/admin/catalog/categories}">Categories</a>
+    <a th:href="@{/admin/catalog/venues}">Venues</a>
+    <a th:href="@{/admin/catalog/resources}">Resources</a>
+    <a th:href="@{/admin/bookings}">Resource bookings</a>
+    <a th:href="@{/admin/reports}">Reports</a>
+    <a th:href="@{/admin/audit}">Audit log</a>
+  </th:block>
+</th:block>

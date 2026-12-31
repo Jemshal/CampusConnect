@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('Bad request', ~{::main})}">
+<main class="narrow"><section class="panel error-page">
+  <p class="eyebrow" th:text="'ERROR 400'"></p><h1>Bad request</h1>
+  <p>Check your input and try again.</p><a class="button" th:href="@{/}">Go to homepage</a>
+</section></main>
+</html>

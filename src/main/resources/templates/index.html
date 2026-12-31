@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('College events and activities', ~{::main})}">
+<main class="landing">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">COLLEGE EVENTS</p>
+      <h1>Find your next<br> campus event.</h1>
+      <p>Discover workshops, hackathons and college activities. Register for events, track your attendance and collect your participation certificates.</p>
+      <div class="actions"><a class="button" th:href="@{/events}">Explore events <span aria-hidden="true">→</span></a>
+        <a class="button secondary" th:href="@{/register}" th:unless="${viewer != null}">Create an account</a></div>
+    </div>
+    <div class="hero-board">
+      <div class="board-title"><span class="board-dot" aria-hidden="true"></span><strong>Coming up</strong></div>
+      <a class="board-row" th:each="event : ${featured}" th:href="@{/events/{id}(id=${event.id})}">
+        <span class="date-tile"><strong th:text="${#temporals.format(event.startsAt, 'dd')}"></strong><span th:text="${#temporals.format(event.startsAt, 'MMM')}"></span></span>
+        <span><strong th:text="${event.title}"></strong><small th:text="${event.category}"></small></span>
+        <span aria-hidden="true">↗</span>
+      </a>
+      <p class="board-empty" th:if="${featured.isEmpty()}">Upcoming events will appear here after approval.</p>
+    </div>
+  </section>
+  <section class="landing-section">
+    <div class="section-heading"><h2>Upcoming events</h2><a th:href="@{/events}">View the event calendar <span aria-hidden="true">→</span></a></div>
+    <div class="event-grid" th:unless="${featured.isEmpty()}"><th:block th:each="event : ${featured}"><article th:replace="~{fragments/components :: eventCard(${event})}"></article></th:block></div>
+    <th:block th:if="${featured.isEmpty()}"><section th:replace="~{fragments/components :: empty('There are no upcoming events yet. Check the event calendar for published activities.')}"></section></th:block>
+  </section>
+</main>
+</html>

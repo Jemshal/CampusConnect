@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('Explore events', ~{::main})}">
+<main>
+  <div class="page-heading"><h1>Explore events</h1><p class="muted">Find workshops, competitions and activities across campus.</p></div>
+  <form class="panel filters" th:action="@{/events}" method="get">
+    <label>Search <input type="search" name="q" placeholder="Search event titles" th:value="${q}"></label>
+    <label>Category <select name="category"><option value="">All categories</option>
+      <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == category}"></option></select></label>
+    <label>Department <select name="department"><option value="">All departments</option>
+      <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}" th:selected="${d.id == department}"></option></select></label>
+    <label>Scope <select name="interCollege"><option value="">All events</option>
+      <option value="false" th:selected="${interCollege == false}">Internal</option>
+      <option value="true" th:selected="${interCollege == true}">Inter-college</option></select></label>
+    <label>Status <select name="status"><option value="">All statuses</option>
+      <option th:each="s : ${statuses}" th:value="${s}" th:text="${#strings.capitalize(#strings.toLowerCase(s.name()))}" th:selected="${s == status}"></option></select></label>
+    <button type="submit">Apply filters</button>
+  </form>
+  <p class="muted" th:text="|${slice.total} events found|"></p>
+  <div class="event-grid" th:unless="${slice.items.isEmpty()}">
+    <th:block th:each="event : ${slice.items}"><article th:replace="~{fragments/components :: eventCard(${event})}"></article></th:block>
+  </div>
+  <th:block th:if="${slice.items.isEmpty()}"><section th:replace="~{fragments/components :: empty('No events match these filters.')}"></section></th:block>
+  <nav class="pager" aria-label="Pagination" th:if="${slice.totalPages > 1}">
+    <a class="button secondary" th:if="${slice.page > 0}" th:href="@{/events(page=${slice.page - 1},q=${q},category=${category},department=${department},interCollege=${interCollege},status=${status})}">Previous</a>
+    <span th:text="|Page ${slice.page + 1} of ${slice.totalPages}|"></span>
+    <a class="button secondary" th:if="${slice.page + 1 < slice.totalPages}" th:href="@{/events(page=${slice.page + 1},q=${q},category=${category},department=${department},interCollege=${interCollege},status=${status})}">Next</a>
+  </nav>
+</main>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(${event.title}, ~{::main})}">
+<main th:with="status=${event.status.name()}, manager=${viewer.role.name()}, eventId=${event.id}">
+  <a class="back" th:href="${manager == 'ADMIN'} ? @{/admin/events} : @{/manage/events}">← Event list</a>
+  <div class="page-heading section-heading">
+    <div><span th:replace="~{fragments/components :: badge(${event.status})}"></span>
+      <h1 th:text="${event.title}"></h1><p class="muted" th:text="${event.department + ' · ' + #temporals.format(event.startsAt, 'd MMM yyyy · HH:mm')}"></p></div>
+    <a class="button secondary" th:href="@{/events/{id}(id=${eventId})}">View event details</a>
+  </div>
+  <nav class="tabs" aria-label="Event management">
+    <a th:href="@{/manage/events/{id}(id=${eventId})}" th:aria-current="${section == 'overview' ? 'page' : null}">Overview</a>
+    <a th:href="@{/manage/events/{id}/participants(id=${eventId})}" th:aria-current="${section == 'participants' ? 'page' : null}">Participants</a>
+    <a th:href="@{/manage/events/{id}/attendance(id=${eventId})}" th:aria-current="${section == 'attendance' ? 'page' : null}">Attendance</a>
+    <a th:href="@{/manage/events/{id}/certificates(id=${eventId})}" th:aria-current="${section == 'certificates' ? 'page' : null}">Certificates</a>
+    <a th:href="@{/manage/events/{id}/bookings(id=${eventId})}" th:aria-current="${section == 'bookings' ? 'page' : null}">Bookings</a>
+    <a th:href="@{/manage/events/{id}/results(id=${eventId})}" th:aria-current="${section == 'results' ? 'page' : null}">Results</a>
+    <a th:href="@{/manage/events/{id}/feedback(id=${eventId})}" th:aria-current="${section == 'feedback' ? 'page' : null}">Feedback</a>
+  </nav>
+  <th:block th:switch="${section}">
+    <div class="stack" th:case="'overview'">
+      <section class="panel">
+        <div class="section-heading"><h2>Event status</h2><a th:if="${status == 'DRAFT' or status == 'REJECTED' or status == 'APPROVED'}"
+          class="button secondary" th:href="@{/manage/events/{id}/edit(id=${eventId})}">Edit event</a></div>
+        <p th:unless="${event.reviewNote.isEmpty()}" th:text="${event.reviewNote}"></p>
+        <p th:if="${status == 'PENDING_APPROVAL' and manager == 'ORGANIZER'}">Waiting for an administrator to review the event.</p>
+        <p th:if="${status == 'APPROVED' and event.startsAt.isAfter(campusNow)}">Attendance opens at the scheduled start.</p>
+        <form method="post" class="form" th:if="${status == 'PENDING_APPROVAL' and manager == 'ADMIN'}" th:action="@{/manage/events/{id}/status(id=${eventId})}">
+          <label>Review note <textarea name="note" maxlength="500" rows="2" placeholder="Optional note for the organizer"></textarea></label>
+          <div class="actions"><button name="status" value="APPROVED">Approve event</button><button class="danger" name="status" value="REJECTED">Reject event</button></div>
+        </form>
+        <div class="actions">
+          <form method="post" th:action="@{/manage/events/{id}/status(id=${eventId})}" th:if="${(status == 'DRAFT' or status == 'REJECTED') and event.deadline.isAfter(campusNow)}">
+            <button name="status" value="PENDING_APPROVAL">Submit for approval</button></form>
+          <form method="post" th:action="@{/manage/events/{id}/status(id=${eventId})}" th:if="${status == 'APPROVED' and !event.startsAt.isAfter(campusNow) and event.endsAt.isAfter(campusNow)}">
+            <button name="status" value="ONGOING">Start event</button></form>
+          <form method="post" th:action="@{/manage/events/{id}/status(id=${eventId})}" th:if="${(status == 'APPROVED' or status == 'ONGOING') and !event.endsAt.isAfter(campusNow)}">
+            <button name="status" value="COMPLETED">Complete event</button></form>
+          <form method="post" th:action="@{/manage/events/{id}/status(id=${eventId})}" th:if="${status != 'CANCELLED' and status != 'COMPLETED'}" data-confirm="Cancel the event and release its bookings?">
+            <button class="danger" name="status" value="CANCELLED">Cancel event</button></form>
+        </div>
+      </section>
+      <section class="panel" th:if="${status != 'CANCELLED' and status != 'COMPLETED' and status != 'PENDING_APPROVAL'}">
+        <h2>Event banner</h2>
+        <form class="form" method="post" enctype="multipart/form-data" th:action="@{/manage/events/{id}/banner(id=${eventId})}">
+          <label>PNG or JPEG, up to 5 MB <input type="file" name="file" accept="image/png,image/jpeg" required></label>
+          <button class="secondary">Upload banner</button>
+        </form>
+      </section>
+    </div>
+    <div class="stack" th:case="'participants'" th:insert="~{organizer/workspace-sections :: people('participants')}"></div>
+    <div class="stack" th:case="'attendance'" th:insert="~{organizer/workspace-sections :: people('attendance')}"></div>
+    <div class="stack" th:case="'certificates'" th:insert="~{organizer/workspace-sections :: people('certificates')}"></div>
+    <div class="stack" th:case="'bookings'" th:insert="~{organizer/workspace-sections :: booking}"></div>
+    <div class="stack" th:case="'results'" th:insert="~{organizer/workspace-sections :: results}"></div>
+    <div class="stack" th:case="'feedback'" th:insert="~{organizer/workspace-sections :: feedback}"></div>
+  </th:block>
+</main>
+</html>

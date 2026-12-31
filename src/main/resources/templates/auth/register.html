@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('Create account', ~{::main})}">
+<main class="auth">
+  <section class="panel auth-card">
+    <h1 th:text="${organizerForm == true ? 'Create organizer account' : 'Create a student account'}"></h1>
+    <form class="form" th:action="${organizerForm == true} ? @{/admin/organizers/new} : @{/register}" th:object="${signup}" method="post">
+      <ul th:replace="~{fragments/components :: errors}"></ul>
+      <label>Full name <input th:field="*{name}" required maxlength="120" autocomplete="name"></label>
+      <label>Email <input th:field="*{email}" type="email" required maxlength="180" autocomplete="email"></label>
+      <label>Department <select th:field="*{departmentId}" required>
+        <option value="">Choose your department</option><option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"></option>
+      </select></label>
+      <p class="muted" th:if="${departments.isEmpty()}">An administrator must add a department before accounts can be created.</p>
+      <label>Password <input name="password" type="password" required minlength="10" maxlength="72" autocomplete="new-password"></label>
+      <label>Confirm password <input name="confirmPassword" type="password" required minlength="10" maxlength="72" autocomplete="new-password"></label>
+      <button type="submit" th:disabled="${departments.isEmpty()}">Create account</button>
+    </form>
+    <p th:unless="${organizerForm == true}">Already registered? <a th:href="@{/login}">Sign in</a></p>
+  </section>
+</main>
+</html>

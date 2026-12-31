@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('Attendance history', ~{::main})}">
+<main>
+  <div class="page-heading"><h1>Attendance history</h1></div>
+  <th:block th:if="${records.isEmpty()}"><section th:replace="~{fragments/components :: empty('Your event attendance will appear here.')}"></section></th:block>
+  <div class="table-wrap" th:unless="${records.isEmpty()}"><table>
+    <thead><tr><th>Event</th><th>Date</th><th>Attendance</th></tr></thead>
+    <tbody><tr th:each="r : ${records}"><td><a th:href="@{/events/{id}(id=${r.eventId})}" th:text="${r.title}"></a></td>
+      <td th:text="${#temporals.format(r.startsAt, 'd MMM yyyy')}"></td><td th:text="${r.attended == true ? 'Present' : 'Absent'}"></td></tr></tbody>
+  </table></div>
+</main>
+</html>

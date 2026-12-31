@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('My registrations', ~{::main})}">
+<main>
+  <div class="page-heading section-heading"><h1>My registrations</h1><a class="button" th:href="@{/events}">Explore events</a></div>
+  <th:block th:if="${registrations.isEmpty()}"><section th:replace="~{fragments/components :: empty('You have not registered for any events yet.')}"></section></th:block>
+  <div class="table-wrap" th:unless="${registrations.isEmpty()}"><table>
+    <thead><tr><th>Event</th><th>Starts</th><th>Registration</th><th>Action</th></tr></thead>
+    <tbody><tr th:each="r : ${registrations}">
+      <td><a th:href="@{/events/{id}(id=${r.eventId})}" th:text="${r.title}"></a></td>
+      <td th:text="${#temporals.format(r.startsAt, 'd MMM yyyy · HH:mm')}"></td>
+      <td><span th:replace="~{fragments/components :: badge(${r.status})}"></span></td>
+      <td><form th:if="${(r.status.name() == 'CONFIRMED' or r.status.name() == 'PENDING') and r.eventStatus.name() == 'APPROVED' and r.deadline.isAfter(now)}"
+                th:action="@{/student/registrations/{id}/cancel(id=${r.id})}" method="post" data-confirm="Cancel this registration?">
+        <button class="danger">Cancel seat</button></form>
+        <a th:if="${r.status.name() == 'CONFIRMED' and (r.eventStatus.name() == 'ONGOING' or r.eventStatus.name() == 'APPROVED') and !r.startsAt.isAfter(now)}"
+           th:href="@{/check-in/{id}(id=${r.eventId})}">Enter check-in code</a></td>
+    </tr></tbody>
+  </table></div>
+</main>
+</html>

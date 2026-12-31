@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell(${event.title}, ~{::main})}">
+<main>
+  <a class="back" th:href="@{/events}">← All events</a>
+  <div class="page-heading">
+    <span th:replace="~{fragments/components :: badge(${event.status})}"></span>
+    <h1 th:text="${event.title}"></h1><p class="muted" th:text="${event.category + ' · ' + event.department}"></p>
+  </div>
+  <img th:if="${event.banner != null}" class="event-banner" th:src="@{${event.banner}}" alt="">
+  <div class="detail-grid">
+    <div class="stack">
+      <section class="panel"><h2>About this event</h2><p class="multiline" th:text="${event.description}"></p>
+        <th:block th:unless="${event.requirements.isEmpty()}"><h3>Registration requirements</h3><p class="multiline" th:text="${event.requirements}"></p></th:block>
+        <p class="message" th:unless="${event.reviewNote.isEmpty()}" th:text="${event.reviewNote}"></p>
+      </section>
+      <section class="panel" th:unless="${results.isEmpty()}"><h2>Published results</h2>
+        <ol class="result-list"><li th:each="result : ${results}" th:value="${result.position}">
+          <strong th:text="${result.winner}"></strong><span th:text="${result.achievement}"></span></li></ol>
+      </section>
+      <section class="panel" th:if="${registration != null and registration.attended == true and event.status.name() == 'COMPLETED' and !registration.feedbackSubmitted}">
+        <h2>Share feedback</h2>
+        <form class="form" method="post" th:action="@{/student/events/{id}/feedback(id=${event.id})}">
+          <label>Rating <select name="rating" required><option value="">Choose a rating</option>
+            <option th:each="n : ${#numbers.sequence(1,5)}" th:value="${n}" th:text="|${n} out of 5|"></option></select></label>
+          <label>Comments <textarea name="comments" maxlength="1500" rows="3"></textarea></label>
+          <button type="submit">Submit feedback</button>
+        </form>
+      </section>
+    </div>
+    <aside class="panel detail-facts">
+      <h2>Event details</h2>
+      <dl><dt>Starts</dt><dd th:text="${#temporals.format(event.startsAt, 'EEE, d MMM yyyy · HH:mm')}"></dd>
+        <dt>Ends</dt><dd th:text="${#temporals.format(event.endsAt, 'EEE, d MMM yyyy · HH:mm')}"></dd>
+        <dt>Venue</dt><dd th:text="${event.venue}"></dd>
+        <dt>Organizer</dt><dd th:text="${event.organizer}"></dd>
+        <dt>Registration deadline</dt><dd th:text="${#temporals.format(event.deadline, 'd MMM yyyy · HH:mm')}"></dd>
+        <dt>Available seats</dt><dd th:text="|${event.seats} of ${event.capacity}|"></dd>
+        <dt>Eligibility</dt><dd th:text="${event.eligibility.name() == 'ALL' ? 'All student accounts' : event.department + ' students'}"></dd>
+        <dt>Scope</dt><dd th:text="${event.interCollege ? 'Inter-college' : 'Internal'}"></dd></dl>
+      <p th:if="${registration != null}">Your registration <span th:replace="~{fragments/components :: badge(${registration.status})}"></span></p>
+      <form th:if="${viewer != null and viewer.role.name() == 'STUDENT' and open and event.seats > 0 and (registration == null or registration.status.name() == 'CANCELLED')}" th:action="@{/student/events/{id}/register(id=${event.id})}" method="post">
+        <button type="submit" th:text="${event.approvalRequired ? 'Request a seat' : 'Register for event'}"></button>
+      </form>
+      <a th:if="${viewer == null and open and event.seats > 0}" class="button" th:href="@{/login}">Sign in to register</a>
+      <a th:if="${registration != null}" th:href="@{/student/registrations}">My registrations</a>
+    </aside>
+  </div>
+</main>
+</html>

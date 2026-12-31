@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('Check in', ~{::main})}">
+<main class="narrow">
+  <div class="page-heading"><h1>Event check-in</h1><p class="muted" th:text="${event.title}"></p></div>
+  <form class="panel form" th:action="@{/check-in/{event}(event=${event.id})}" method="post">
+    <label>Check-in code <input required name="token" th:value="${token}" maxlength="64" autocomplete="off" spellcheck="false"></label>
+    <button type="submit">Record attendance</button>
+  </form>
+</main>
+</html>

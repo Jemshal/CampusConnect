@@ -1,0 +1,30 @@
+<th:block xmlns:th="http://www.thymeleaf.org">
+  <article class="event-card" th:fragment="eventCard(e)">
+    <img th:if="${e.banner != null}" th:src="@{${e.banner}}" alt="" loading="lazy">
+    <div class="event-preview" th:if="${e.banner == null}">
+      <span class="date-tile"><strong th:text="${#temporals.format(e.startsAt, 'dd')}"></strong><span th:text="${#temporals.format(e.startsAt, 'MMM')}"></span></span>
+      <span th:text="${e.category}"></span>
+    </div>
+    <div class="card-body">
+      <p class="meta" th:text="${#temporals.format(e.startsAt, 'EEE, d MMM · HH:mm')}"></p>
+      <h3><a th:href="@{/events/{id}(id=${e.id})}" th:text="${e.title}"></a></h3>
+      <p class="muted" th:text="${e.venue + ' · ' + e.department}"></p>
+      <p class="card-footer"><span th:replace="~{fragments/components :: badge(${e.status})}"></span>
+        <span th:if="${e.status.name() == 'APPROVED'}" th:text="${e.seats + ' seats available'}"></span></p>
+    </div>
+  </article>
+  <span th:fragment="badge(value)" class="badge" th:classappend="${#strings.toLowerCase(value.name())}"
+        th:text="${#strings.capitalize(#strings.toLowerCase(#strings.replace(value.name(), '_', ' ')))}"></span>
+  <nav th:fragment="pager(slice, base)" th:if="${slice.totalPages > 1}" class="pager" aria-label="Pagination">
+    <a class="button secondary" th:if="${slice.page > 0}" th:href="@{${base}(page=${slice.page - 1})}">Previous</a>
+    <span th:text="|Page ${slice.page + 1} of ${slice.totalPages}|"></span>
+    <a class="button secondary" th:if="${slice.page + 1 < slice.totalPages}" th:href="@{${base}(page=${slice.page + 1})}">Next</a>
+  </nav>
+  <section class="empty" th:fragment="empty(message)" th:text="${message}"></section>
+  <ul class="message error form-errors" th:fragment="errors" th:if="${#fields.hasAnyErrors()}" role="alert">
+    <li th:each="error : ${#fields.detailedErrors()}" th:text="${(error.global ? '' : error.fieldName + ' · ') + error.message}"></li>
+  </ul>
+  <div class="metrics" th:fragment="metrics(items)">
+    <div class="metric" th:each="metric : ${items}"><span th:text="${metric.label}"></span><strong th:text="${metric.value}"></strong></div>
+  </div>
+</th:block>

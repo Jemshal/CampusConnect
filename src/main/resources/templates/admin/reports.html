@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('Campus reports', ~{::main})}">
+<main>
+  <div class="page-heading"><h1>Campus reports</h1></div>
+  <div th:replace="~{fragments/components :: metrics(${dashboard.metrics})}"></div>
+  <div class="report-grid" th:fragment="breakdown">
+    <section class="panel"><h2>Participation by department</h2><p class="muted">Confirmed registrations</p>
+      <p class="muted" th:if="${dashboard.departments.isEmpty()}">No confirmed registrations yet.</p>
+      <ul class="list"><li th:each="row : ${dashboard.departments}"><span th:text="${row.label}"></span><strong th:text="${row.value}"></strong></li></ul></section>
+    <section class="panel"><h2>Monthly event activity</h2><ul class="list">
+      <li th:each="row : ${dashboard.monthly}"><span th:text="${row.label}"></span><strong th:text="${row.value}"></strong></li>
+    </ul></section>
+  </div>
+</main>
+</html>

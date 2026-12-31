@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('Manage campus catalog', ~{::main})}">
+<main>
+  <div class="page-heading"><h1 th:text="${#strings.capitalize(slug)}"></h1></div>
+  <section class="panel">
+    <div class="section-heading"><h2 th:text="${item == null ? 'Add entry' : 'Edit entry'}"></h2>
+      <a th:if="${item != null}" th:href="@{/admin/catalog/{kind}(kind=${slug})}">Add another entry</a></div>
+    <form class="form" th:action="@{/admin/catalog/{kind}(kind=${slug})}" method="post">
+      <input th:if="${item != null}" type="hidden" name="id" th:value="${item.id}">
+      <div class="form-grid"><label>Name <input name="name" required maxlength="100" th:value="${item == null ? '' : item.name}"></label>
+        <label>Availability <select name="active"><option value="true" th:selected="${item == null or item.active}">Active</option>
+          <option value="false" th:selected="${item != null and !item.active}">Inactive</option></select></label>
+        <label th:if="${slug == 'venues' or slug == 'resources'}"><span th:text="${slug == 'venues' ? 'Location' : 'Description'}"></span>
+          <input name="description" th:maxlength="${slug == 'venues' ? 180 : 300}" th:required="${slug == 'venues'}" th:value="${item == null ? '' : item.description}"></label>
+        <label th:if="${slug == 'venues'}">Capacity <input type="number" name="capacity" min="1" max="100000" required th:value="${item == null ? '' : item.capacity}"></label>
+      </div><button>Save entry</button>
+    </form>
+  </section>
+  <th:block th:if="${items.isEmpty()}"><section th:replace="~{fragments/components :: empty('No entries yet.')}"></section></th:block>
+  <div class="table-wrap" th:unless="${items.isEmpty()}"><table><thead><tr><th>Name</th><th>Availability</th><th>Details</th><th>Action</th></tr></thead>
+    <tbody><tr th:each="row : ${items}"><td th:text="${row.name}"></td><td th:text="${row.active ? 'Active' : 'Inactive'}"></td>
+      <td><span th:text="${row.description}"></span><span th:if="${row.capacity != null}" th:text="| · ${row.capacity} seats|"></span></td>
+      <td><a th:href="@{/admin/catalog/{kind}(kind=${slug},edit=${row.id})}">Edit</a></td></tr></tbody>
+  </table></div>
+</main>
+</html>

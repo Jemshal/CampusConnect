@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('Notifications', ~{::main})}">
+<main>
+  <div class="page-heading section-heading"><div><h1>Notifications</h1><p class="muted" th:text="|${unread} unread|"></p></div>
+    <form th:if="${unread > 0}" method="post" th:action="@{/notifications/read-all}"><button class="secondary">Mark all as read</button></form></div>
+  <th:block th:if="${slice.items.isEmpty()}"><section th:replace="~{fragments/components :: empty('You have no notifications yet.')}"></section></th:block>
+  <ul class="list notices"><li th:each="notice : ${slice.items}" th:classappend="${notice.read ? '' : 'unread'}">
+    <div><a th:href="@{${notice.link}}" th:text="${notice.message}"></a><small th:text="${notice.createdAt}"></small></div>
+    <form th:unless="${notice.read}" th:action="@{/notifications/{id}/read(id=${notice.id})}" method="post"><button class="secondary">Mark as read</button></form>
+  </li></ul>
+  <nav th:replace="~{fragments/components :: pager(${slice}, '/notifications')}"></nav>
+</main>
+</html>

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: shell('Profile settings', ~{::main})}">
+<main class="narrow">
+  <div class="page-heading"><h1>Profile settings</h1><p class="muted" th:text="${viewer.email}"></p></div>
+  <form class="panel form" th:action="@{/profile}" th:object="${profile}" method="post">
+    <ul th:replace="~{fragments/components :: errors}"></ul>
+    <label>Full name <input th:field="*{name}" maxlength="120" autocomplete="name" required></label>
+    <label>Department <select th:field="*{departmentId}" required><option value="">Choose a department</option>
+      <option th:each="d : ${departments}" th:value="${d.id}" th:text="${d.name}"></option></select></label>
+    <label>Interests <textarea th:field="*{interests}" maxlength="240" rows="3"></textarea></label>
+    <button type="submit">Save profile</button>
+  </form>
+</main>
+</html>
